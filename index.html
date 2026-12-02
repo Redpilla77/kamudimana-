@@ -1,0 +1,391 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Udah di TP?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: a sonar-style radar on the left with TP at the centre, the answer form on the right; stacks on phones. */
+:root {
+  --bg: #eaeff2;
+  --surface: #f6f9fb;
+  --ink: #12263a;
+  --muted: #51657a;
+  --line: #b7c6d3;
+  --radar: #1f6f8b;
+  --accent: #d9482b;
+  --accent-ink: #ffffff;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1a26;
+    --surface: #12263a;
+    --ink: #e6eef5;
+    --muted: #8fa6ba;
+    --line: #2c455c;
+    --radar: #5fc0dc;
+    --accent: #ff7a55;
+    --accent-ink: #1a0b05;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1a26;
+  --surface: #12263a;
+  --ink: #e6eef5;
+  --muted: #8fa6ba;
+  --line: #2c455c;
+  --radar: #5fc0dc;
+  --accent: #ff7a55;
+  --accent-ink: #1a0b05;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin-inline: auto; display: grid; gap: 28px; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 9vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 .second { color: var(--accent); display: block; }
+.lede { max-width: 46ch; color: var(--muted); margin: 14px 0 0; }
+
+.stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px; align-items: start; }
+.stage > * { min-width: 0; }
+
+/* Radar */
+.radar-box { display: grid; gap: 10px; }
+#radar {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin-inline: auto;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#radar:active { cursor: grabbing; }
+.disc { fill: var(--surface); stroke: var(--radar); stroke-width: 1.5; }
+.ring { fill: none; stroke: var(--radar); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.7; }
+.axis { stroke: var(--line); stroke-width: 1; fill: none; }
+.wedge { fill: var(--radar); opacity: 0.16; }
+.edge { stroke: var(--radar); stroke-width: 1.5; fill: none; opacity: 0.8; }
+.sweep { transform-origin: 160px 160px; transform-box: view-box; animation: spin 7s linear infinite; }
+.tp { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.tp-label { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-anchor: middle; }
+.ring-label { fill: var(--muted); font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.08em; text-anchor: middle; text-transform: uppercase; }
+.dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.pulse { fill: var(--accent); opacity: 0.4; transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { from { transform: scale(1); opacity: 0.45; } to { transform: scale(3.2); opacity: 0; } }
+.hint { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
+
+/* Form */
+.panel { display: grid; gap: 22px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend, .label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0;
+  margin-bottom: 10px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.chip span {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.chip span:hover { border-color: var(--radar); }
+.chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.chip input:focus-visible + span { outline: 3px solid var(--radar); outline-offset: 2px; }
+
+#note {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+#note::placeholder { color: var(--muted); }
+#note:focus-visible, #reply:focus-visible { outline: 3px solid var(--radar); outline-offset: 2px; }
+
+.answer { display: grid; gap: 12px; padding: 18px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: 14px; }
+#reply {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:focus-visible { outline: 3px solid var(--radar); outline-offset: 2px; }
+.status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-height: 1.4em; margin: 0; }
+
+.foot { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep, .pulse { animation: none; }
+  .chip span { transition: none; }
+}
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Ada pertanyaan buat kamu</p>
+    <h1>Kamu dimana?<span class="second">Udah di TP?</span></h1>
+    <p class="lede">Geser titik oranye ke posisimu sekarang, atau pilih dari daftar. Jawabannya langsung jadi, tinggal disalin.</p>
+  </header>
+
+  <div class="stage">
+    <div class="radar-box">
+      <svg id="radar" viewBox="0 0 320 320" role="img" aria-label="Radar posisi. Pusat radar adalah TP, titik oranye adalah kamu.">
+        <circle class="disc" cx="160" cy="160" r="148"/>
+        <circle class="ring" cx="160" cy="160" r="104"/>
+        <circle class="ring" cx="160" cy="160" r="56"/>
+        <path class="axis" d="M160 12V308M12 160H308"/>
+        <g class="sweep">
+          <path class="wedge" d="M160 160L160 12A148 148 0 0 1 255.1 46.6Z"/>
+          <path class="edge" d="M160 160L255.1 46.6"/>
+        </g>
+        <text class="ring-label" x="160" y="117">depan TP</text>
+        <text class="ring-label" x="160" y="69">di jalan</text>
+        <text class="ring-label" x="160" y="26">belum berangkat</text>
+        <circle class="tp" cx="160" cy="160" r="22"/>
+        <text class="tp-label" x="160" y="200">TP</text>
+        <g id="blip">
+          <circle class="pulse" r="9"/>
+          <circle class="dot" r="9"/>
+        </g>
+      </svg>
+      <p class="hint">Sentuh atau seret di radar</p>
+    </div>
+
+    <div class="panel">
+      <fieldset>
+        <legend>Posisi sekarang</legend>
+        <div class="chips" id="pos-chips">
+          <label class="chip"><input type="radio" name="pos" value="0"><span>Udah di TP</span></label>
+          <label class="chip"><input type="radio" name="pos" value="1"><span>Depan TP</span></label>
+          <label class="chip"><input type="radio" name="pos" value="2" checked><span>Di jalan</span></label>
+          <label class="chip"><input type="radio" name="pos" value="3"><span>Belum berangkat</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset id="eta-box">
+        <legend>Sampai dalam</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="eta" value="5"><span>5 menit</span></label>
+          <label class="chip"><input type="radio" name="eta" value="10" checked><span>10 menit</span></label>
+          <label class="chip"><input type="radio" name="eta" value="15"><span>15 menit</span></label>
+          <label class="chip"><input type="radio" name="eta" value="30"><span>30 menit</span></label>
+          <label class="chip"><input type="radio" name="eta" value="45"><span>45 menit</span></label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="label" for="note" style="display:block">Posisi tepatnya (boleh kosong)</label>
+        <input id="note" type="text" maxlength="80" placeholder="mis. lobi utama, lantai 2" autocomplete="off">
+      </div>
+
+      <div class="answer">
+        <label class="label" for="reply" style="margin:0">Jawabanmu</label>
+        <textarea id="reply" readonly></textarea>
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy">Salin jawaban</button>
+          <a class="btn ghost" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Buka WhatsApp</a>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">Halaman ini tidak mengirim apa pun sendiri. Salin jawabannya, lalu tempel di chat.</p>
+</main>
+
+<script>
+(function () {
+  var C = 160;
+  var R = [0, 56, 104, 148];
+  var NAMES = ["Udah di TP", "Depan TP", "Di jalan", "Belum berangkat"];
+  var idx = 2, ang = -0.8, eta = 10;
+
+  var svg = document.getElementById("radar");
+  var blip = document.getElementById("blip");
+  var etaBox = document.getElementById("eta-box");
+  var note = document.getElementById("note");
+  var reply = document.getElementById("reply");
+  var wa = document.getElementById("wa");
+  var statusEl = document.getElementById("status");
+  var copyBtn = document.getElementById("copy");
+  var posRadios = document.querySelectorAll('input[name="pos"]');
+  var etaRadios = document.querySelectorAll('input[name="eta"]');
+
+  function place(r, animate) {
+    var x = C + r * Math.cos(ang);
+    var y = C + r * Math.sin(ang);
+    blip.style.transition = animate ? "transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)" : "none";
+    blip.style.transform = "translate(" + x + "px," + y + "px)";
+  }
+
+  function message() {
+    var base = [
+      "Aku udah di TP.",
+      "Aku udah di depan TP, tinggal masuk.",
+      "Aku masih di jalan menuju TP.",
+      "Aku belum berangkat ke TP."
+    ][idx];
+    var parts = [base];
+    if (idx > 0) parts.push("Estimasi sampai sekitar " + eta + " menit.");
+    var n = note.value.trim();
+    if (n) parts.push("Posisi: " + n + ".");
+    return parts.join(" ");
+  }
+
+  function render() {
+    for (var i = 0; i < posRadios.length; i++) posRadios[i].checked = (Number(posRadios[i].value) === idx);
+    etaBox.hidden = (idx === 0);
+    var m = message();
+    reply.value = m;
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(m);
+  }
+
+  function nearest(d) {
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < R.length; i++) {
+      var dd = Math.abs(d - R[i]);
+      if (dd < bd) { bd = dd; best = i; }
+    }
+    return best;
+  }
+
+  function toSvg(e) {
+    var rect = svg.getBoundingClientRect();
+    var k = 320 / rect.width;
+    return { x: (e.clientX - rect.left) * k, y: (e.clientY - rect.top) * k };
+  }
+
+  var dragging = false;
+  function move(e) {
+    var p = toSvg(e);
+    var dx = p.x - C, dy = p.y - C;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d > 3) ang = Math.atan2(dy, dx);
+    var r = Math.min(d, R[3]);
+    place(r, false);
+    var next = nearest(r);
+    if (next !== idx) { idx = next; render(); }
+  }
+  svg.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    move(e);
+  });
+  svg.addEventListener("pointermove", function (e) { if (dragging) move(e); });
+  function end() {
+    if (!dragging) return;
+    dragging = false;
+    place(R[idx], true);
+  }
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+
+  for (var i = 0; i < posRadios.length; i++) {
+    posRadios[i].addEventListener("change", function (e) {
+      idx = Number(e.target.value);
+      place(R[idx], true);
+      render();
+    });
+  }
+  for (var j = 0; j < etaRadios.length; j++) {
+    etaRadios[j].addEventListener("change", function (e) {
+      eta = Number(e.target.value);
+      render();
+    });
+  }
+  note.addEventListener("input", render);
+
+  var timer = null;
+  function flash(text) {
+    statusEl.textContent = text;
+    clearTimeout(timer);
+    timer = setTimeout(function () { statusEl.textContent = ""; }, 2400);
+  }
+  copyBtn.addEventListener("click", function () {
+    var done = function () { flash("Tersalin. Tempel di chat."); };
+    var fallback = function () {
+      reply.focus();
+      reply.select();
+      flash("Teks sudah terpilih. Salin manual lalu tempel di chat.");
+    };
+    try {
+      navigator.clipboard.writeText(reply.value).then(done, fallback);
+    } catch (err) {
+      fallback();
+    }
+  });
+
+  place(R[idx], false);
+  render();
+})();
+</script>
+
+</body></html>
